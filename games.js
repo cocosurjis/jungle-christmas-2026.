@@ -740,18 +740,19 @@ async function showOtherDrawResults(day, container) {
     try {
 
         const results = await getAllDrawResults(day);
+
         const { data: profiles, error: profilesError } = await db
-        .from("profiles")
-        .select("id, username");
+    .from("profiles")
+    .select("id, username");
 
-        if (profilesError) throw profilesError;
+if (profilesError) throw profilesError;
 
-        const names = new Map(
-            profiles.map(profile => [
-                profile.id,
-                profile.username
-            ])
-        );
+const names = new Map(
+    profiles.map(profile => [
+        profile.id,
+        profile.username
+    ])
+);
 
         const others = results.filter(
             row => row.player_id !== currentUser.id
@@ -792,6 +793,7 @@ async function showOtherDrawResults(day, container) {
                 )
             );
         }
+
     } catch (error) {
 
         console.error(error);
