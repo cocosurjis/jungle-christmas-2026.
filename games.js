@@ -740,6 +740,18 @@ async function showOtherDrawResults(day, container) {
     try {
 
         const results = await getAllDrawResults(day);
+        const { data: profiles, error: profilesError } = await db
+        .from("profiles")
+        .select("id, username");
+
+        if (profilesError) throw profilesError;
+
+        const names = new Map(
+            profiles.map(profile => [
+                profile.id,
+                profile.username
+            ])
+        );
 
         const others = results.filter(
             row => row.player_id !== currentUser.id
@@ -770,15 +782,16 @@ async function showOtherDrawResults(day, container) {
 
         for (const row of others) {
 
+            const name = names.get(row.player_id) || "Joueur inconnu";
+
             container.appendChild(
                 createGameElement(
                     "p",
                     "game-note",
-                    `📜 ${row.answer?.text || "Mission inconnue"}`
+                    `📜 ${name} — ${row.answer?.text || "Mission inconnue"}`
                 )
             );
         }
-
     } catch (error) {
 
         console.error(error);
