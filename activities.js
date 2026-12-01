@@ -229,12 +229,21 @@ testActivities[5] = {
 // =============================
 // TIRAGE ALÉATOIRE
 // =============================
+async function getAllDrawResults(day) {
+
+    const { data, error } = await db
+        .from("responses")
+        .select("player_id, answer")
+        .eq("day", day);
+
+    if (error) throw error;
+
+    return data || [];
+}
 
 async function drawRandomItem(activity) {
 
-    const previous = await getMyResponse(
-        activity.day
-    );
+    const previous = await getMyResponse(activity.day);
 
     if (previous !== null) {
         return previous;
@@ -243,38 +252,44 @@ async function drawRandomItem(activity) {
     const items = activity.configuration.items;
 
     if (!Array.isArray(items) || items.length === 0) {
-
         throw new Error("Aucun élément à tirer.");
     }
 
-    const index = Math.floor(
-        Math.random() * items.length
-    );
+    // Récupérer les missions déjà attribuées
+    const results = await getAllDrawResults(activity.day);
+
+    const usedIndexes = results
+        .map(row => row.answer?.drawIndex)
+        .filter(index => Number.isInteger(index));
+
+    // Garder uniquement les missions disponibles
+    const availableIndexes = items
+        .map((_, index) => index)
+        .filter(index => !usedIndexes.includes(index));
+
+    if (availableIndexes.length === 0) {
+        throw new Error("Toutes les missions ont été attribuées.");
+    }
+
+    // Tirer une mission parmi celles qui restent
+    const index = availableIndexes[
+        Math.floor(Math.random() * availableIndexes.length)
+    ];
 
     const result = {
-
         drawIndex: index,
         text: items[index]
-
     };
 
     try {
 
-        await submitResponse(
-            activity.day,
-            result
-        );
+        await submitResponse(activity.day, result);
 
         return result;
 
     } catch (error) {
 
-        // Si un tirage a déjà été effectué
-        // depuis un autre appareil.
-
-        const saved = await getMyResponse(
-            activity.day
-        );
+        const saved = await getMyResponse(activity.day);
 
         if (saved !== null) {
             return saved;
