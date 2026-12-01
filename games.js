@@ -706,7 +706,7 @@ function renderDrawResult(container, result) {
 
     resultBox.appendChild(
         createGameElement(
-            "p", "draw-label", "TA MISSION"
+            "p", "draw-label", "TA-DA !"
         )
     );
 
@@ -722,9 +722,21 @@ function renderDrawResult(container, result) {
         createGameElement(
             "p",
             "vote-final-message",
-            "Le destin a parlé. Bonne chance."
+            "Les dieux ont décidés."
         )
     );
+
+    const otherResults = createGameElement(
+    "div", "draw-other-results"
+    );
+
+    otherResults.textContent =
+        "🎲 Chargement des tirages de la Jungle...";
+
+    container.appendChild(otherResults);
+
+    loadOtherDrawResults(otherResults);
+    
 
     container.appendChild(
         createGameElement(
