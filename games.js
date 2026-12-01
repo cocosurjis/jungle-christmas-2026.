@@ -788,7 +788,7 @@ async function showOtherDrawResults(day, container) {
         console.error(error);
 
         container.textContent =
-            "Impossible de charger les autres tirages.";
+    "Erreur : " + error.message;
     }
 }
 // =============================
