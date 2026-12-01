@@ -617,11 +617,7 @@ async function renderDraw(activity, container) {
 
     mysteryBox.appendChild(symbol);
 
-    mysteryBox.appendChild(
-        createGameElement(
-            "p", "", "Ta mission secrète"
-        )
-    );
+
 
     container.appendChild(mysteryBox);
 
@@ -703,7 +699,7 @@ function renderDrawResult(container, result, day) {
     );
 
     resultBox.appendChild(
-        createGameElement("p", "draw-label", "TA MISSION")
+        createGameElement("p", "draw-label", "TA-DA !")
     );
 
     resultBox.appendChild(
@@ -716,7 +712,7 @@ function renderDrawResult(container, result, day) {
         createGameElement(
             "p",
             "vote-final-message",
-            "Le destin a parlé. Bonne chance."
+            "Les dieux ont décidé."
         )
     );
 
