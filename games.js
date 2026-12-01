@@ -595,7 +595,7 @@ async function renderDraw(activity, container) {
 
     if (previous !== null) {
 
-        renderDrawResult(container, previous);
+        renderDrawResult(container, previous, activity.day);
         return;
     }
 
@@ -662,7 +662,7 @@ async function renderDraw(activity, container) {
                 setTimeout(resolve, 1200)
             );
 
-            renderDrawResult(container, result);
+            renderDrawResult(container, result, activity.day);
 
         } catch (error) {
 
@@ -690,7 +690,7 @@ async function renderDraw(activity, container) {
 // AFFICHAGE DU RÉSULTAT
 // =============================
 
-function renderDrawResult(container, result) {
+function renderDrawResult(container, result, day) {
 
     container.innerHTML = "";
 
@@ -699,21 +699,15 @@ function renderDrawResult(container, result) {
     );
 
     resultBox.appendChild(
-        createGameElement(
-            "div", "draw-result-icon", "📜"
-        )
+        createGameElement("div", "draw-result-icon", "📜")
     );
 
     resultBox.appendChild(
-        createGameElement(
-            "p", "draw-label", "TA-DA !"
-        )
+        createGameElement("p", "draw-label", "TA MISSION")
     );
 
     resultBox.appendChild(
-        createGameElement(
-            "p", "draw-result-text", result.text
-        )
+        createGameElement("p", "draw-result-text", result.text)
     );
 
     container.appendChild(resultBox);
@@ -722,21 +716,9 @@ function renderDrawResult(container, result) {
         createGameElement(
             "p",
             "vote-final-message",
-            "Les dieux ont décidés."
+            "Le destin a parlé. Bonne chance."
         )
     );
-
-    const otherResults = createGameElement(
-    "div", "draw-other-results"
-    );
-
-    otherResults.textContent =
-        "🎲 Chargement des tirages de la Jungle...";
-
-    container.appendChild(otherResults);
-
-    loadOtherDrawResults(otherResults);
-    
 
     container.appendChild(
         createGameElement(
@@ -745,8 +727,70 @@ function renderDrawResult(container, result) {
             "✓ Ton tirage est enregistré."
         )
     );
+
+    const resultsContainer = createGameElement(
+        "div", "draw-other-results"
+    );
+
+    container.appendChild(resultsContainer);
+
+    showOtherDrawResults(day, resultsContainer);
 }
 
+async function showOtherDrawResults(day, container) {
+
+    container.textContent = "Chargement des tirages...";
+
+    try {
+
+        const results = await getAllDrawResults(day);
+
+        const others = results.filter(
+            row => row.player_id !== currentUser.id
+        );
+
+        container.innerHTML = "";
+
+        container.appendChild(
+            createGameElement(
+                "h3",
+                "",
+                "🎲 Les autres tirages de la Jungle"
+            )
+        );
+
+        if (others.length === 0) {
+
+            container.appendChild(
+                createGameElement(
+                    "p",
+                    "game-note",
+                    "Personne d'autre n'a encore tiré sa mission."
+                )
+            );
+
+            return;
+        }
+
+        for (const row of others) {
+
+            container.appendChild(
+                createGameElement(
+                    "p",
+                    "game-note",
+                    `📜 ${row.answer?.text || "Mission inconnue"}`
+                )
+            );
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        container.textContent =
+            "Impossible de charger les autres tirages.";
+    }
+}
 // =============================
 // JEU 6 : DÉFI PHOTO
 // =============================
