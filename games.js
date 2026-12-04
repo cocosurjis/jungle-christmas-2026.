@@ -27,12 +27,26 @@ async function renderActivity(activity) {
     modalTitle.textContent = activity.title;
     modalContent.innerHTML = "";
 
+    // Question ou consigne toujours visible
+    const question = activity.configuration?.question;
+
+    if (question) {
+        modalContent.appendChild(
+            createGameElement(
+                "p",
+                "game-question",
+                question
+            )
+        );
+    }
+
     const container = createGameElement(
         "div", "game-container"
     );
 
     modalContent.appendChild(container);
 
+    // Garde ici ton switch (activity.type) existant
     switch (activity.type) {
 
         case "quiz":
@@ -212,12 +226,6 @@ async function renderQuiz(activity, container) {
 
     return;
 }
-
-    container.appendChild(
-        createGameElement(
-            "p", "game-question", config.question
-        )
-    );
 
     let selected = null;
 
@@ -493,11 +501,6 @@ async function renderQuestion(activity, container) {
         return;
     }
 
-    container.appendChild(
-        createGameElement(
-            "p", "game-question", config.question
-        )
-    );
 
     const textarea = createGameElement(
         "textarea", "game-textarea"
