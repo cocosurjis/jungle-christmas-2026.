@@ -87,22 +87,6 @@ function renderCompleted(container, answerText) {
 
     container.appendChild(
         createGameElement(
-            "div",
-            "game-success-icon",
-            "✓"
-        )
-    );
-
-    container.appendChild(
-        createGameElement(
-            "h3",
-            "",
-            "Participation enregistrée !"
-        )
-    );
-
-    container.appendChild(
-        createGameElement(
             "p",
             "game-description",
             "Ta réponse :"
