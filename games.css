@@ -431,3 +431,38 @@
         font-size: 12px;
     }
 }
+
+/* Résultats des QCM */
+
+.quiz-results {
+    margin-top: 25px;
+    text-align: left;
+}
+
+.quiz-results h3 {
+    text-align: center;
+}
+
+.quiz-result-row {
+    margin: 15px 0;
+}
+
+.quiz-result-label {
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+.quiz-result-bar {
+    width: 100%;
+    height: 12px;
+    background: #e8d9dc;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.quiz-result-fill {
+    height: 100%;
+    background: #B52748;
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}

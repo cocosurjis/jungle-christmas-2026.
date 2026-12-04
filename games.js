@@ -169,6 +169,9 @@ if (activity.type === "vote") {
 if (activity.type === "question" && !(DEV_MODE && testMode)) {
     await showQuestionResults(activity.day, container);
 }
+if (activity.type === "quiz" && !(DEV_MODE && testMode)) {
+    await showQuizResults(activity, container);
+}
 
         } catch (error) {
 
@@ -196,15 +199,19 @@ async function renderQuiz(activity, container) {
     const config = activity.configuration;
     const previous = await getMyResponse(activity.day);
 
-    if (previous !== null) {
+   if (previous !== null) {
 
-        renderCompleted(
-            container,
-            config.options[previous.choice] || "Réponse enregistrée"
-        );
+    renderCompleted(
+        container,
+        config.options[previous.choice] || "Réponse enregistrée"
+    );
 
-        return;
+    if (!(DEV_MODE && testMode)) {
+        await showQuizResults(activity, container);
     }
+
+    return;
+}
 
     container.appendChild(
         createGameElement(
@@ -253,6 +260,107 @@ async function renderQuiz(activity, container) {
             : { choice: selected },
         answer => config.options[answer.choice]
     );
+}
+// =============================
+// POURCENTAGES DES QCM
+// =============================
+
+async function showQuizResults(activity, container) {
+
+    const section = createGameElement(
+        "div", "quiz-results"
+    );
+
+    section.textContent = "Chargement des résultats...";
+    container.appendChild(section);
+
+    try {
+
+        const { data, error } = await db
+            .from("responses")
+            .select("answer")
+            .eq("day", activity.day);
+
+        if (error) throw error;
+
+        const options = activity.configuration.options;
+
+        const counts = options.map(() => 0);
+
+        let total = 0;
+
+        for (const row of data || []) {
+
+            const choice = row.answer?.choice;
+
+            if (
+                Number.isInteger(choice) &&
+                choice >= 0 &&
+                choice < options.length
+            ) {
+                counts[choice]++;
+                total++;
+            }
+        }
+
+        section.innerHTML = "";
+
+        section.appendChild(
+            createGameElement(
+                "h3",
+                "",
+                "📊 Résultats du QCM"
+            )
+        );
+
+        section.appendChild(
+            createGameElement(
+                "p",
+                "game-note",
+                `${total} réponse(s) enregistrée(s)`
+            )
+        );
+
+        options.forEach((option, index) => {
+
+            const percentage = total > 0
+                ? Math.round(counts[index] / total * 100)
+                : 0;
+
+            const row = createGameElement(
+                "div", "quiz-result-row"
+            );
+
+            row.appendChild(
+                createGameElement(
+                    "p",
+                    "quiz-result-label",
+                    `${option} — ${percentage}%`
+                )
+            );
+
+            const bar = createGameElement(
+                "div", "quiz-result-bar"
+            );
+
+            const fill = createGameElement(
+                "div", "quiz-result-fill"
+            );
+
+            fill.style.width = `${percentage}%`;
+
+            bar.appendChild(fill);
+            row.appendChild(bar);
+            section.appendChild(row);
+        });
+
+    } catch (error) {
+
+        console.error(error);
+
+        section.textContent =
+            "Impossible de charger les résultats du QCM.";
+    }
 }
 
 // =============================
