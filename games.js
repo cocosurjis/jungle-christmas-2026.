@@ -166,6 +166,9 @@ function addSubmitButton(
 if (activity.type === "vote") {
     await renderVoteResults(activity, container);
 }
+if (activity.type === "question" && !(DEV_MODE && testMode)) {
+    await showQuestionResults(activity.day, container);
+}
 
         } catch (error) {
 
@@ -376,6 +379,9 @@ async function renderQuestion(activity, container) {
     if (previous !== null) {
 
         renderCompleted(container, previous.text);
+        if (!(DEV_MODE && testMode)) {
+            await showQuestionResults(activity.day, container);
+        }
         return;
     }
 
@@ -421,6 +427,74 @@ async function renderQuestion(activity, container) {
             : null,
         answer => answer.text
     );
+}
+// =============================
+// RÉPONSES AUX QUESTIONS OUVERTES
+// =============================
+
+async function showQuestionResults(day, container) {
+
+    const section = createGameElement(
+        "div", "question-results"
+    );
+
+    section.textContent = "Chargement des réponses...";
+    container.appendChild(section);
+
+    try {
+
+        const { data, error } = await db
+            .from("responses")
+            .select("player_id, answer")
+            .eq("day", day);
+
+        if (error) throw error;
+
+        section.innerHTML = "";
+
+        section.appendChild(
+            createGameElement(
+                "h3",
+                "",
+                "✍️ Les réponses de la Jungle"
+            )
+        );
+
+        const others = (data || []).filter(
+            row => row.player_id !== currentUser.id
+        );
+
+        if (others.length === 0) {
+
+            section.appendChild(
+                createGameElement(
+                    "p",
+                    "game-note",
+                    "Personne d'autre n'a encore répondu."
+                )
+            );
+
+            return;
+        }
+
+        for (const row of others) {
+
+            section.appendChild(
+                createGameElement(
+                    "div",
+                    "saved-answer",
+                    row.answer?.text || "Réponse vide"
+                )
+            );
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        section.textContent =
+            "Impossible de charger les réponses des autres.";
+    }
 }
 
 // =============================
