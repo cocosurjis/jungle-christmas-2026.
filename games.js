@@ -981,16 +981,6 @@ async function renderPhoto(activity, container) {
 
     const config = activity.configuration;
 
-    container.appendChild(
-
-        createGameElement(
-            "p",
-            "game-question",
-            config.question
-        )
-
-    );
-
     const submissions = await getPhotoSubmissions(
         activity.day
     );
